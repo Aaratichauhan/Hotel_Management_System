@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Upload with Validation</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Upload CSV File</h2>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="csvFile">CSV File:</label>
+                <input type="file" id="csvFile" name="csvFile" class="form-control" accept=".csv">
+            </div>
+            <button type="submit" class="btn btn-primary">Upload</button>
+        </form>
+    </div>
+<?php
+ <?php
+                                $feature_q = "SELECT * FROM `features` ORDER BY `sr_no`=? DESC";
+                                $values = [1];
+                                $row = select($feature_q,$values,'i');
+                                // print_r($row);
+                                $i = 1;
+                                while($res = mysqli_fetch_assoc($row)){
+                                    echo "<tr>
+                                    <td>$i</td>
+                                    <td>{$res['name']}</td>
+                                    </tr>";
+                                    $i++;
+                                }
+                            ?>
+
+?>
+    <!-- Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1" role="dialog" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="errorModalLabel">Validation Errors</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="errorMessages">
+                    <!-- Error messages will be displayed here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+<script>
+$(document).ready(function() {
+  $('#uploadForm').on('submit', function(e) {
+      e.preventDefault();
+      var formData = new FormData(this);
+
+      $.ajax({
+          url: 'upload.php',
+          type: 'POST',
+          data: formData,
+          contentType: false,
+          processData: false,
+          success: function(response) {
+              var errors = JSON.parse(response);
+              if (errors.length > 0) {
+                  var errorMessages = '';
+                  for (var i = 0; i < errors.length; i++) {
+                      errorMessages += '<p>' + errors[i] + '</p>';
+                  }
+                  $('#errorMessages').html(errorMessages);
+                  $('#errorModal').modal('show');
+              } else {
+                  alert('File uploaded successfully!');
+              }
+          }
+      });
+  });
+});
+</script>
+
+
+<div>
+<p>?php
+if ($_FILES['csvFile']['error'] == 0) {
+    $filename = $_FILES['csvFile']['tmp_name'];
+    $file = fopen($filename, 'r');
+    $errors = [];
+
+    // Perform validation (example: check the number of columns)
+    while (($data = fgetcsv($file)) !== FALSE) {
+        if (count($data) != expected_column_count) {
+            $errors[] = "Invalid number of columns in row " . (count($errors) + 1);
+        }
+        // Add more validation checks here
+    }
+
+    fclose($file);
+    echo json_encode($errors);
+}
+?</p>>
+</div>
+
