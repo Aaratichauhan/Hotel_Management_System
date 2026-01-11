@@ -1,0 +1,12 @@
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / secrets (if added later)
+.env
+
+# Cache / temp
+/tmp/
